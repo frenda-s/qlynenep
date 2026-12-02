@@ -39,6 +39,10 @@ const step = ref<Step>('scan')
 const student = ref<Student | null>(null)
 const types = ref<ViolationType[]>([])
 const selected = ref<Set<string>>(new Set())
+const selectedDetails = ref<Record<string, string[]>>({})
+const customEnabled = ref(false)
+const customName = ref('')
+const customPoints = ref<number>(5)
 const note = ref('')
 const loadingTypes = ref(false)
 const submitting = ref(false)
@@ -89,10 +93,41 @@ async function startSelect() {
   }
 }
 
+function subOptionsFor(name: string): string[] {
+  const lower = name.toLowerCase()
+  if (lower.includes('xe cộ') || lower.includes('atgt')) {
+    return ['Đi xe/để xe sai quy định', 'Không gương chiếu hậu', 'Độ chế xe', 'Nẹt pô']
+  }
+  if (lower.includes('tài sản')) {
+    return ['Hư hỏng bàn ghế', 'Hư hỏng bảng', 'Hư hỏng rèm/cửa', 'Hư hỏng thiết bị khác']
+  }
+  if (lower.includes('quạt, điện')) {
+    return ['Không tắt quạt', 'Không tắt điện']
+  }
+  const parts = name
+    .split(/[,/]/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0)
+  return parts.length > 1 ? parts : []
+}
+
+function toggleDetail(typeId: string, detail: string) {
+  const current = selectedDetails.value[typeId] ?? []
+  const next = current.includes(detail)
+    ? current.filter((d) => d !== detail)
+    : [...current, detail]
+  selectedDetails.value = { ...selectedDetails.value, [typeId]: next }
+}
+
 function toggle(id: string) {
   const next = new Set(selected.value)
-  if (next.has(id)) next.delete(id)
-  else next.add(id)
+  if (next.has(id)) {
+    next.delete(id)
+    const { [id]: _, ...rest } = selectedDetails.value
+    selectedDetails.value = rest
+  } else {
+    next.add(id)
+  }
   selected.value = next
 }
 
@@ -104,6 +139,14 @@ async function confirmSubmit() {
   submitting.value = true
   idempotencyKey.value = uuid()
   try {
+    const detailParts = Object.values(selectedDetails.value).flat()
+    const finalNote = [
+      detailParts.length ? `Chi tiết: ${detailParts.join(', ')}` : '',
+      note.value.trim(),
+    ]
+      .filter(Boolean)
+      .join(' · ')
+
     const res = await api<{ violation: { total_points: number } | null; duplicate: boolean }>(
       '/api/violations',
       {
@@ -111,7 +154,10 @@ async function confirmSubmit() {
         body: {
           student_id: student.value.id,
           violation_type_ids: [...selected.value],
-          note: note.value || null,
+          custom_violation: hasValidCustom.value
+            ? { name: customName.value.trim(), penalty_points: Number(customPoints.value) }
+            : null,
+          note: finalNote || null,
           idempotency_key: idempotencyKey.value,
         },
       },
@@ -205,6 +251,49 @@ function nextStudent() {
     <div v-else-if="step === 'select'" class="mt-4">
       <p v-if="loadingTypes" class="text-sm text-ink-muted">Đang tải danh sách lỗi…</p>
       <div v-else class="space-y-2">
+        <div v-for="t in types" :key="t.id" class="space-y-1.5">
+          <button
+            type="button"
+            class="flex w-full items-center justify-between rounded-lg border px-4 py-3 text-left transition-colors"
+            :class="selected.has(t.id) ? 'border-ink bg-ink text-paper' : 'border-rule bg-paper text-ink hover:border-ink'"
+            @click="toggle(t.id)"
+          >
+            <span class="flex items-center gap-3">
+              <span class="flex h-5 w-5 items-center justify-center border text-xs" :class="selected.has(t.id) ? 'border-paper' : 'border-ink'">
+                <Check v-if="selected.has(t.id)" class="h-3.5 w-3.5" />
+              </span>
+              <span class="text-sm font-medium">{{ t.name }}</span>
+            </span>
+            <span class="text-sm" :class="selected.has(t.id) ? 'text-paper/80' : 'text-accent'">-{{ t.penalty_points }}</span>
+          </button>
+
+          <!-- Bước 2: Chọn chi tiết nếu là nhóm vi phạm gộp -->
+          <div
+            v-if="selected.has(t.id) && subOptionsFor(t.name).length > 0"
+            class="ml-3 rounded-lg border border-rule bg-paper-dim p-2.5"
+          >
+            <p class="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+              Chọn chi tiết vi phạm:
+            </p>
+            <div class="flex flex-wrap gap-1.5">
+              <button
+                v-for="sub in subOptionsFor(t.name)"
+                :key="sub"
+                type="button"
+                class="rounded-full border px-2.5 py-1 text-xs font-medium transition-colors"
+                :class="(selectedDetails[t.id] ?? []).includes(sub)
+                  ? 'border-accent bg-accent text-paper'
+                  : 'border-rule bg-paper text-ink hover:border-ink'"
+                @click="toggleDetail(t.id, sub)"
+              >
+                {{ sub }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 border border-rule p-3">
         <button
           v-for="t in types"
           :key="t.id"
