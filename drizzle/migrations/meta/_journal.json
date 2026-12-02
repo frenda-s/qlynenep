@@ -22,6 +22,20 @@
       "when": 1794800911579,
       "tag": "0002_young_switch",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1795879174951,
+      "tag": "0003_bent_the_order",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796187847213,
+      "tag": "0004_pink_ares",
+      "breakpoints": true
     }
   ]
 }

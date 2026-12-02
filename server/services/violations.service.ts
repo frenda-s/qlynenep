@@ -89,6 +89,42 @@ export async function recordViolation(
   return { violation: violation ? serializeViolation(violation) : null, duplicate: false }
 }
 
+export async function updateViolation(
+  db: DB,
+  id: string,
+  input: UpdateViolationInput,
+  actor: SessionPayload,
+) {
+  const existing = await violationsRepo.findViolationById(db, id)
+  if (!existing) notFound('Không tìm thấy vi phạm')
+
+  const types = await resolveViolationTypes(db, input.violation_type_ids)
+  const customName = input.custom_violation?.name ?? null
+  const customPoints = input.custom_violation?.penalty_points ?? null
+  const totalPenalty =
+    types.reduce((s, t) => s + t.penaltyPoints, 0) + (customPoints ?? 0)
+  const totalPoints = -totalPenalty
+
+  const updated = await violationsRepo.updateViolation(db, id, {
+    studentId: input.student_id,
+    note: input.note ?? null,
+    customName,
+    customPoints,
+    totalPoints,
+    items: types.map((t) => ({ violationTypeId: t.id, penaltyPoints: t.penaltyPoints })),
+  })
+
+  await writeAudit(db, {
+    userId: actor.sub,
+    action: 'UPDATE_VIOLATION',
+    targetType: 'violation',
+    targetId: id,
+    metadata: { studentId: existing.studentId, totalPoints, customName },
+  })
+
+  return updated ? serializeViolation(updated) : null
+}
+
 export async function listViolations(
   db: DB,
   filter: Parameters<typeof violationsRepo.listViolations>[1],

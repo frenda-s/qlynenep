@@ -225,7 +225,7 @@ onMounted(loadClasses)
 
     <!-- Bảng xếp hạng in ra có tiêu đề riêng -->
     <div class="print-head">
-      <p class="text-xs uppercase tracking-widest">NeNepOS · Bảng xếp hạng nề nếp</p>
+      <p class="text-xs uppercase tracking-widest">Nền Nếp · Bảng xếp hạng nề nếp</p>
       <p class="text-xs">Ngày {{ now }} · {{ periodOptions.find((p) => p.value === period)?.label }}</p>
     </div>
 

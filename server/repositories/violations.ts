@@ -19,6 +19,15 @@ export interface CreateViolationData {
   items: { violationTypeId: string; penaltyPoints: number }[]
 }
 
+export interface UpdateViolationData {
+  studentId?: string
+  note: string | null
+  customName: string | null
+  customPoints: number | null
+  totalPoints: number
+  items: { violationTypeId: string; penaltyPoints: number }[]
+}
+
 export async function findViolationByIdempotencyKey(db: DB, key: string) {
   return db.query.violations.findFirst({
     where: eq(violations.idempotencyKey, key),
@@ -56,6 +65,39 @@ export async function createViolation(db: DB, data: CreateViolationData) {
 
   return db.query.violations.findFirst({
     where: eq(violations.id, violationId),
+    with: {
+      student: { with: { class: true } },
+      recordedByUser: true,
+      items: { with: { violationType: true } },
+    },
+  })
+}
+
+export async function updateViolation(db: DB, id: string, data: UpdateViolationData) {
+  await db.batch([
+    db
+      .update(violations)
+      .set({
+        ...(data.studentId ? { studentId: data.studentId } : {}),
+        note: data.note,
+        customName: data.customName,
+        customPoints: data.customPoints,
+        totalPoints: data.totalPoints,
+      })
+      .where(eq(violations.id, id)),
+    db.delete(violationItems).where(eq(violationItems.violationId, id)),
+    ...data.items.map((it) =>
+      db.insert(violationItems).values({
+        id: crypto.randomUUID(),
+        violationId: id,
+        violationTypeId: it.violationTypeId,
+        penaltyPoints: it.penaltyPoints,
+      }),
+    ),
+  ])
+
+  return db.query.violations.findFirst({
+    where: eq(violations.id, id),
     with: {
       student: { with: { class: true } },
       recordedByUser: true,

@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
 
   return await classRanking(db, q.period, {
     classId: q.class_id,
-    classIds: actor.classIds,
+    classIds: null, // Xếp hạng lớp luôn hiển thị toàn trường / toàn khối cho cả GVCN
     grade: q.grade,
     q: q.q,
     limit: q.limit,

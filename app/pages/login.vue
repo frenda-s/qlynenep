@@ -41,10 +41,10 @@ async function submit() {
       <div class="rule-b-thick flex flex-col items-center pb-6 text-center">
         <img
           src="/logo-circle.png"
-          alt="NeNepOS Logo"
+          alt="Nền Nếp Logo"
           class="mb-3 h-20 w-20 rounded-full border border-rule/50 shadow-sm"
         />
-        <p class="serif text-4xl font-bold leading-none">NeNepOS</p>
+        <p class="serif text-4xl font-bold leading-none">Nền Nếp</p>
         <p class="mt-2 text-[11px] uppercase tracking-[0.3em] text-ink-muted">
           Hệ thống quản lý nề nếp học sinh
         </p>

@@ -12,7 +12,7 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      title: 'NeNepOS — Quản lý nề nếp học sinh',
+      title: 'Nền Nếp — Quản lý nề nếp học sinh',
       htmlAttrs: { lang: 'vi' },
       meta: [
         { charset: 'utf-8' },
@@ -46,7 +46,7 @@ export default defineNuxtConfig({
     libsqlUrl: process.env.LIBSQL_URL || process.env.TURSO_URL || '',
     libsqlAuthToken: process.env.LIBSQL_AUTH_TOKEN || process.env.TURSO_AUTH_TOKEN || '',
     public: {
-      appName: 'NeNepOS',
+      appName: 'Nền Nếp',
     },
   },
 

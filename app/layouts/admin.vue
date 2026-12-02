@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  BookOpen,
   LayoutDashboard,
   GraduationCap,
   Users,
@@ -36,6 +37,7 @@ const allNav: NavItem[] = [
   { label: 'Vi phạm', to: '/admin/violations', icon: TriangleAlert, permission: 'violations.view' },
   { label: 'Loại vi phạm', to: '/admin/violation-types', icon: Tags, permission: 'violation_types.manage' },
   { label: 'Xếp hạng', to: '/admin/rankings', icon: Trophy, permission: 'rankings.view' },
+  { label: 'Sổ đầu bài & Tuần', to: '/admin/class-book', icon: BookOpen, permission: 'settings.manage', adminOnly: true },
   { label: 'Thống kê', to: '/admin/statistics', icon: ChartColumn, permission: 'statistics.view' },
   { label: 'Nhật ký', to: '/admin/logs', icon: ScrollText, permission: 'logs.view' },
   { label: 'Tài khoản', to: '/admin/accounts', icon: ShieldCheck, permission: 'users.manage' },
@@ -102,11 +104,11 @@ onMounted(() => {
       class="fixed inset-y-0 left-0 z-40 flex w-60 shrink-0 flex-col border-r border-rule bg-paper transition-transform duration-200 md:sticky md:top-0 md:h-screen md:translate-x-0"
       :class="drawerOpen ? 'translate-x-0' : '-translate-x-full'"
     >
-      <div class="flex items-center gap-3 border-b-2 border-ink px-5 py-4">
-        <img src="/logo-circle.png" alt="NeNepOS Logo" class="h-10 w-10 shrink-0 rounded-full border border-rule/50" />
+      <div class="flex items-center gap-3 px-5 py-4">
+        <img src="/logo-circle.png" alt="Nền Nếp Logo" class="h-9 w-9 shrink-0 rounded-full" />
         <div class="min-w-0 flex-1">
-          <p class="serif text-2xl font-bold leading-none">NeNepOS</p>
-          <p class="mt-1 text-[11px] uppercase tracking-widest text-ink-muted">Nề nếp học sinh</p>
+          <p class="serif text-xl font-semibold leading-none tracking-tight text-ink">Nền Nếp</p>
+          <p class="mt-1 text-[11px] font-medium text-ink-faint">Nề nếp học sinh</p>
         </div>
         <button
           class="rounded-lg p-1 text-ink-muted hover:bg-paper-dim hover:text-ink md:hidden"

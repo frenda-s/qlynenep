@@ -56,8 +56,19 @@ onMounted(load)
 
 <template>
   <div>
-    <h1 class="serif text-3xl font-bold">Vi phạm</h1>
-    <p class="mt-1 text-sm text-ink-muted">{{ total }} bản ghi</p>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="serif text-3xl font-bold">Vi phạm</h1>
+        <p class="mt-1 text-sm text-ink-muted">{{ total }} bản ghi</p>
+      </div>
+      <NuxtLink
+        v-if="auth.hasPermission('violations.create')"
+        to="/mobile/scan"
+        class="inline-flex items-center gap-2 rounded-[10px] bg-ink px-4 py-2 text-sm font-medium text-paper transition-opacity hover:opacity-90"
+      >
+        Quét QR / Ghi vi phạm
+      </NuxtLink>
+    </div>
 
     <div class="mt-4 flex flex-wrap gap-3">
       <UiSelect v-model="period" class="w-44" placeholder="Mọi thời gian" @change="page = 1; load()">

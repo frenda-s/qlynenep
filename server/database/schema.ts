@@ -133,6 +133,43 @@ export const schoolSettings = sqliteTable('school_settings', {
   updatedAt: integer('updated_at').notNull().$defaultFn(now),
 })
 
+export const schoolWeeks = sqliteTable(
+  'school_weeks',
+  {
+    id: text('id').primaryKey().$defaultFn(uuid),
+    weekNumber: integer('week_number').notNull().unique(),
+    name: text('name').notNull(),
+    startDate: integer('start_date').notNull(),
+    endDate: integer('end_date').notNull(),
+    createdAt: integer('created_at').notNull().$defaultFn(now),
+  },
+  (t) => [index('school_weeks_num_idx').on(t.weekNumber)],
+)
+
+export const classBookEntries = sqliteTable(
+  'class_book_entries',
+  {
+    id: text('id').primaryKey().$defaultFn(uuid),
+    classId: text('class_id')
+      .notNull()
+      .references(() => classes.id, { onDelete: 'cascade' }),
+    weekNumber: integer('week_number').notNull(),
+    goodLessons: integer('good_lessons').notNull().default(0),
+    fairLessons: integer('fair_lessons').notNull().default(0),
+    averageLessons: integer('average_lessons').notNull().default(0),
+    weakLessons: integer('weak_lessons').notNull().default(0),
+    bonusPoints: integer('bonus_points').notNull().default(0),
+    totalScore: integer('total_score').notNull().default(0),
+    source: text('source', { enum: ['manual', 'edu_vn'] }).notNull().default('manual'),
+    note: text('note'),
+    createdBy: text('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: integer('created_at').notNull().$defaultFn(now),
+  },
+  (t) => [
+    index('class_book_class_week_idx').on(t.classId, t.weekNumber),
+  ],
+)
+
 export type User = typeof users.$inferSelect
 export type NewUser = typeof users.$inferInsert
 export type Class = typeof classes.$inferSelect
