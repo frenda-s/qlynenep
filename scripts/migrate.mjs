@@ -1,6 +1,13 @@
+import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { createClient } from '@libsql/client'
 import { drizzle } from 'drizzle-orm/libsql'
 import { migrate } from 'drizzle-orm/libsql/migrator'
+
+const envPath = fileURLToPath(new URL('../.env', import.meta.url))
+if (existsSync(envPath) && typeof process.loadEnvFile === 'function') {
+  process.loadEnvFile(envPath)
+}
 
 /**
  * Áp dụng migrations (không drop, không seed) — an toàn cho cả local file lẫn Turso remote.
